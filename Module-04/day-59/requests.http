@@ -1,0 +1,102 @@
+# Works with the VS Code "REST Client" extension. Click "Send Request" above a call.
+# Start the server first:  npm run start
+
+@base = http://localhost:3000/api
+@key = addis-eats-dev-key
+
+###############################################################
+# Day 55: the five dishes calls
+###############################################################
+
+### 1. List all dishes -> 200, eight dishes
+GET {{base}}/dishes
+X-API-Key: {{key}}
+
+### 2. One dish -> 200
+GET {{base}}/dishes/1
+X-API-Key: {{key}}
+
+### 3. A dish that does not exist -> 404
+GET {{base}}/dishes/999
+X-API-Key: {{key}}
+
+### 4. Dishes of one restaurant -> 200, two dishes
+GET {{base}}/dishes?restaurantId=1
+X-API-Key: {{key}}
+
+### 5. Create a dish -> 201 (new id 9)
+POST {{base}}/dishes
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{
+  "name": "Genfo",
+  "priceSantim": 16000,
+  "restaurantId": 3
+}
+
+###############################################################
+# Extra: rejection cases
+###############################################################
+
+### Restaurant does not exist -> 422
+POST {{base}}/dishes
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{
+  "name": "Ghost Dish",
+  "priceSantim": 10000,
+  "restaurantId": 99
+}
+
+### priceSantim must be an integer >= 1 -> 400
+POST {{base}}/dishes
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{
+  "name": "Free Lunch",
+  "priceSantim": 0,
+  "restaurantId": 1
+}
+
+###############################################################
+# Day 54: orders
+###############################################################
+
+### List orders -> 200
+GET {{base}}/orders
+X-API-Key: {{key}}
+
+### One order -> 200
+GET {{base}}/orders/2
+X-API-Key: {{key}}
+
+### Missing order -> 404
+GET {{base}}/orders/999
+X-API-Key: {{key}}
+
+### Create order -> 201 (extra fields are stripped)
+POST {{base}}/orders
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{
+  "customer": "Mekdes Haile",
+  "area": "Megenagna",
+  "totalSantim": 38000,
+  "phone": "0922334455",
+  "hacker": "this field is stripped"
+}
+
+### Negative total -> 400
+POST {{base}}/orders
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{
+  "customer": "Test",
+  "area": "Bole",
+  "totalSantim": -5
+}

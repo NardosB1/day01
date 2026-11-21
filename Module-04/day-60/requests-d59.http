@@ -1,0 +1,76 @@
+# Day 59: the twelve calls. VS Code "REST Client" extension: click "Send Request".
+# Start the server first:  npm run start
+# @key must equal API_KEY in your .env file.
+
+@base = http://localhost:3000/api
+@key = addis-eats-dev-key
+
+###############################################################
+# ApiKeyGuard (criterion 2)
+###############################################################
+
+### 1. No key -> 401
+GET {{base}}/orders
+
+### 2. Wrong key -> 403
+GET {{base}}/orders
+X-API-Key: not-the-key
+
+### 3. Right key -> 200, and look for the x-request-id RESPONSE header (criterion 1)
+GET {{base}}/orders
+X-API-Key: {{key}}
+
+###############################################################
+# RequestIdMiddleware (criterion 1)
+###############################################################
+
+### 4. Send your own id -> the SAME id comes back in the response header
+GET {{base}}/orders
+X-API-Key: {{key}}
+X-Request-Id: my-own-id-123
+
+###############################################################
+# ParseAreaPipe
+###############################################################
+
+### 5. lower case -> 200, Bole orders only
+GET {{base}}/orders?area=bole
+X-API-Key: {{key}}
+
+### 6. UPPER case -> 200, same result
+GET {{base}}/orders?area=BOLE
+X-API-Key: {{key}}
+
+### 7. Not an area -> 400
+GET {{base}}/orders?area=adama
+X-API-Key: {{key}}
+
+###############################################################
+# @Roles("staff") + RolesGuard (criterion 3)
+###############################################################
+
+### 8. Right key, no role -> 403
+GET {{base}}/demo/staff-only
+X-API-Key: {{key}}
+
+### 9. Right key, role customer -> 403
+GET {{base}}/demo/staff-only
+X-API-Key: {{key}}
+X-Role: customer
+
+### 10. Right key, role staff -> 200
+GET {{base}}/demo/staff-only
+X-API-Key: {{key}}
+X-Role: staff
+
+###############################################################
+# TimeoutInterceptor (criterion 5)
+###############################################################
+
+### 11. One second -> 200
+GET {{base}}/demo/slow?ms=1000
+X-API-Key: {{key}}
+
+### 12. Six seconds -> 408 after about five seconds
+GET {{base}}/demo/slow?ms=6000
+X-API-Key: {{key}}
